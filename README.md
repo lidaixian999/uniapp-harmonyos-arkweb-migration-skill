@@ -4,6 +4,11 @@
 
 它不是一个框架，也不是一键转换器，而是一套可复用的迁移方法、能力盘点模板和 AI 协作指令。核心目标是：在不重写全部业务的前提下，先用 **ArkWeb 承接 H5** 跑通 HarmonyOS 第一版，再逐步把高价值端能力下沉为 ArkTS 原生模块。
 
+## 仓库地址
+
+- GitHub：<https://github.com/lidaixian999/uniapp-harmonyos-arkweb-migration-skill>
+- GitCode：<https://gitcode.com/2301_79741112/H5-migration-harmonyos-skill>
+
 ## 适用场景
 
 适合：
