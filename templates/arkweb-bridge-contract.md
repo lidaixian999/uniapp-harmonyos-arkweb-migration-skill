@@ -31,14 +31,17 @@ type BridgeResponse = {
 
 ## 2. Action 列表
 
+文件相关 action 是复杂文件出口的可选项；如果项目只需要本地 H5 资源加载，优先使用 ArkWeb rawfile 映射，不必默认增加文件 bridge。
+
 | action | 方向 | payload | response data | 说明 |
 | --- | --- | --- | --- | --- |
 | app.getVersion | H5 -> Native | none | `{ version, buildTime }` | 获取应用版本 |
 | network.test | H5 -> Native | `{ url, method }` | `{ status, message }` | 原生层测试网络 |
-| file.saveText | H5 -> Native | `{ fileName, content, mime }` | `{ uri }` | 保存文本文件 |
-| file.share | H5 -> Native | `{ uri }` | none | 系统分享文件 |
+| native.scanQrCode | H5 -> Native | none | `{ result, originalValue, scanType }` | ScanKit 扫码 |
 | device.scan.start | H5 -> Native | `{ filters }` | `{ sessionId }` | 开始扫描 |
 | device.scan.stop | H5 -> Native | `{ sessionId }` | none | 停止扫描 |
+| file.saveText | H5 -> Native | `{ fileName, content, mime }` | `{ uri }` | 可选：保存文本文件 |
+| file.share | H5 -> Native | `{ uri }` | none | 可选：系统分享文件 |
 
 ## 3. 错误码
 

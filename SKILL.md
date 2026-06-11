@@ -71,8 +71,9 @@ The Web layer should own:
 The ArkTS layer should own:
 
 - permissions
-- Bluetooth/scanning/camera/location
-- native file picker/save/share
+- Bluetooth/NearLink/scanning/camera permission/location
+- local rawfile resource loading through ArkWeb when packaging H5
+- native file picker/save/share only when the app needs complex user-visible file output
 - app lifecycle integration
 - secure native storage if needed
 
@@ -159,7 +160,7 @@ When asked to implement in a repo:
 - Do not claim UniApp mini program APIs map directly to HarmonyOS APIs.
 - Do not recommend disabling security checks for production.
 - Do not hide network diagnostics behind generic error messages.
-- Do not keep Bluetooth/camera/file picker logic purely inside H5 when HarmonyOS native capability is required.
+- Do not keep Bluetooth, NearLink, or production scan logic purely inside H5 when HarmonyOS native capability is required; evaluate file picker/save/share separately because simple H5/resource-loading cases may work in ArkWeb.
 - Do not assume a public IP is reachable because a cloud firewall rule exists; verify Nginx and local processes too.
 
 ## Final Answer Style
