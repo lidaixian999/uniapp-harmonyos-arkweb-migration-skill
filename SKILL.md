@@ -1,6 +1,11 @@
+---
+name: uniapp-harmonyos-arkweb-migration
+description: Migrate UniApp Vue3 or H5 mini program projects to HarmonyOS ArkWeb apps. Use for H5 packaging, ArkWeb rawfile loading, WebMessagePort bridge contracts, BLE/NearLink/ScanKit native capability adaptation, file export boundaries, and migration planning.
+---
+
 # UniApp Vue3 to HarmonyOS ArkWeb Migration Skill
 
-Use this skill when a user asks to migrate, evaluate, debug, or plan a migration from UniApp Vue3 / mini program / H5 to HarmonyOS, especially when ArkWeb, WebView, ArkTS bridge, network request failure, certificates, domain allowlists, file export, Bluetooth, scanning, or other device capabilities are involved.
+Use this skill when a user asks to migrate, evaluate, debug, or plan a migration from UniApp Vue3 / mini program / H5 to HarmonyOS, especially when ArkWeb, WebView, ArkTS bridge, H5 resource loading, file export boundaries, Bluetooth, NearLink, scanning, camera permissions, or other native device capabilities are involved.
 
 ## Goals
 
@@ -10,7 +15,6 @@ Help the user produce a practical migration path that:
 - Uses ArkWeb as the first-stage cross-platform carrier when speed matters.
 - Separates Web business logic from platform-specific capabilities.
 - Identifies which features must become ArkTS native modules.
-- Debugs `request fail`, timeout, certificate, domain, basePath, and proxy problems systematically.
 - Produces concrete migration artifacts instead of only conceptual advice.
 
 ## Default Strategy
@@ -21,7 +25,7 @@ Prefer a phased migration:
 2. Extract pure business logic into reusable modules.
 3. Build or prepare H5 output.
 4. Load H5 inside HarmonyOS ArkWeb.
-5. Add diagnostics: current URL, version, request test, console forwarding, bridge logs.
+5. Add diagnostics: current URL, H5 version, console forwarding, bridge lifecycle logs.
 6. Move device capabilities into ArkTS modules exposed through a bridge.
 7. Gradually replace high-value Web screens with ArkUI where justified.
 
@@ -38,8 +42,8 @@ Typical categories:
 
 - Pages and routing
 - State management
-- Network request
-- Auth/token storage
+- Request adapter, if the app has API calls
+- Local or secure storage
 - File import/export
 - Clipboard/share
 - Camera/scan code
@@ -102,28 +106,6 @@ type BridgeResponse = {
 
 Encourage idempotent actions and visible logs for every bridge request/response.
 
-## Network Debug Procedure
-
-For `request fail`, never assume backend code is wrong. Check in order:
-
-1. Is the actual URL correct, including IP/domain, port, protocol, and path?
-2. Does `curl -i` from a normal network reach the public URL?
-3. Does `curl -i` on the server reach `127.0.0.1:<port>`?
-4. Does Nginx/Baota reverse proxy preserve required basePath?
-5. Does the route support the request method?
-6. Does the server return 401/400/404/405 instead of timing out?
-7. Are HTTP/HTTPS, certificate, and domain allowlist requirements satisfied?
-8. Does HarmonyOS have network permission configured?
-
-Interpretation:
-
-- 401: network path works; auth/token issue.
-- 400: network path works; request payload issue.
-- 404: path/basePath/proxy issue.
-- 405: method issue.
-- timeout: port/security group/Nginx/process/IP issue.
-- immediate request fail: client permission/cert/protocol/domain/URL issue.
-
 ## Migration Output
 
 When asked for a migration plan, produce:
@@ -133,7 +115,7 @@ When asked for a migration plan, produce:
 - Risk list
 - First-phase task breakdown
 - Native bridge candidates
-- Debug checklist
+- ArkWeb container checklist
 - Release checklist
 
 When asked to implement in a repo:
@@ -146,22 +128,17 @@ When asked to implement in a repo:
 
 ## Common Implementation Recommendations
 
-- Keep API URLs in one config module.
-- Add a "test connection" UI for field tools.
-- Show server response messages, not only generic request failure.
-- Add CSV/JSON manual export fallback before online upload is stable.
 - Use hash routing for first ArkWeb local H5 builds unless history fallback is fully controlled.
-- Keep sensitive tokens out of source code; support local input/storage and server-side rotation.
-- Prefer HTTPS for production.
-- Verify certificate SAN covers the exact domain used by the app.
+- Use a stable virtual origin for local H5, and map it to rawfile resources in ArkWeb.
+- Keep bridge actions small, explicit, and versionable.
+- Keep BLE/NearLink/ScanKit protocol details out of page components.
+- Add CSV/JSON manual export fallback only when the workflow depends on user-visible data export.
 
 ## What Not To Do
 
 - Do not claim UniApp mini program APIs map directly to HarmonyOS APIs.
-- Do not recommend disabling security checks for production.
-- Do not hide network diagnostics behind generic error messages.
 - Do not keep Bluetooth, NearLink, or production scan logic purely inside H5 when HarmonyOS native capability is required; evaluate file picker/save/share separately because simple H5/resource-loading cases may work in ArkWeb.
-- Do not assume a public IP is reachable because a cloud firewall rule exists; verify Nginx and local processes too.
+- Do not turn backend deployment troubleshooting into the core migration workflow.
 
 ## Final Answer Style
 

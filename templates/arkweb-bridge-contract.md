@@ -36,7 +36,6 @@ type BridgeResponse = {
 | action | 方向 | payload | response data | 说明 |
 | --- | --- | --- | --- | --- |
 | app.getVersion | H5 -> Native | none | `{ version, buildTime }` | 获取应用版本 |
-| network.test | H5 -> Native | `{ url, method }` | `{ status, message }` | 原生层测试网络 |
 | native.scanQrCode | H5 -> Native | none | `{ result, originalValue, scanType }` | ScanKit 扫码 |
 | device.scan.start | H5 -> Native | `{ filters }` | `{ sessionId }` | 开始扫描 |
 | device.scan.stop | H5 -> Native | `{ sessionId }` | none | 停止扫描 |

@@ -2,16 +2,16 @@
 
 一个面向 **UniApp Vue3 小程序 / H5 项目迁移到 HarmonyOS** 的工程化迁移 Skill。
 
-它不是一个框架，也不是一键转换器，而是一套可复用的迁移方法、排查清单和 AI 协作指令。核心目标是：在不重写全部业务的前提下，先用 **ArkWeb 承接 H5** 跑通 HarmonyOS 第一版，再逐步把高价值端能力下沉为 ArkTS 原生模块。
+它不是一个框架，也不是一键转换器，而是一套可复用的迁移方法、能力盘点模板和 AI 协作指令。核心目标是：在不重写全部业务的前提下，先用 **ArkWeb 承接 H5** 跑通 HarmonyOS 第一版，再逐步把高价值端能力下沉为 ArkTS 原生模块。
 
 ## 适用场景
 
 适合：
 
 - 已有 UniApp Vue3 小程序，需要迁移或适配 HarmonyOS。
-- 页面、表单、列表、配置、数据上传等 Web 业务逻辑较多。
+- 页面、表单、列表、配置、数据处理等 Web 业务逻辑较多。
 - 希望先快速交付 HarmonyOS 可用版本，再逐步原生化。
-- 项目包含网络请求、文件导出、扫码、蓝牙、定位等端能力，需要拆分迁移。
+- 项目包含文件导出、扫码、蓝牙、星闪、定位等端能力，需要拆分迁移。
 - 团队希望用 AI/Codex 辅助梳理迁移计划和落地改造。
 
 不适合：
@@ -42,9 +42,9 @@ HarmonyOS 可用版本
 
 - 先保交付，再做原生体验优化。
 - 先抽离业务逻辑，再处理平台差异。
-- 先跑通网络、路由、日志、配置，再迁移复杂端能力。
-- 所有 `request fail`、证书、域名、端口问题都要先做分层排查。
-- 蓝牙、扫码、文件、定位等能力通过 ArkWeb bridge 交给 ArkTS 原生层处理。
+- 先跑通 H5 构建、ArkWeb 加载、资源路径和 bridge，再迁移复杂端能力。
+- 蓝牙、星闪、扫码、定位等能力通过 ArkWeb bridge 交给 ArkTS 原生层处理。
+- 文件保存/分享先确认 ArkWeb/H5 能力边界，复杂文件出口再原生化。
 
 ## 仓库结构
 
@@ -55,8 +55,7 @@ HarmonyOS 可用版本
 ├── LICENSE
 ├── .gitignore
 ├── checklists/
-│   ├── migration-checklist.md
-│   └── network-debug-checklist.md
+│   └── migration-checklist.md
 ├── templates/
 │   ├── migration-plan.md
 │   └── arkweb-bridge-contract.md
@@ -71,7 +70,6 @@ HarmonyOS 可用版本
 1. 阅读 `checklists/migration-checklist.md`，给项目做能力盘点。
 2. 用 `templates/migration-plan.md` 输出迁移计划。
 3. 如果选择 ArkWeb 路线，用 `templates/arkweb-bridge-contract.md` 设计 H5 和 ArkTS 的通信协议。
-4. 遇到网络问题，按 `checklists/network-debug-checklist.md` 分层排查。
 
 ### 作为 Codex / AI Skill 使用
 
@@ -88,39 +86,23 @@ AI 执行时应该输出：
 - 能力盘点表。
 - 推荐迁移路线。
 - ArkWeb/H5/ArkTS 分层方案。
-- 网络、文件、权限、证书风险清单。
+- ArkWeb 资源加载、bridge、权限和端能力风险清单。
 - 第一阶段可交付任务列表。
 - 需要原生化的端能力清单。
 
 ## 迁移中最常见的坑
 
-### 1. `request fail` 不等于接口代码错
+### 1. ArkWeb 不是“小程序 API 兼容层”
 
-它可能是：
+不要把 `wx.*` / `uni.*` 逐个照搬成 ArkTS 调用。先做能力盘点，再抽象 Web adapter 和 native adapter。
 
-- IP 或域名填错。
-- 安全组没有放通 80/443。
-- Nginx/宝塔反向代理没配置。
-- HTTPS 证书不覆盖当前域名。
-- App 缺少网络权限。
-- 小程序合法域名未配置。
-- 后端服务未启动。
+### 2. 本地 H5 资源加载要用稳定边界
 
-判断标准：
+首版建议使用稳定虚拟域名加载 H5，再通过 ArkWeb 拦截请求映射到 rawfile，避免静态资源路径、字体、图片和路由刷新互相牵扯。
 
-```text
-401 / 400 / 404 / 405：网络通常已经通了，继续查认证、请求体、路径、方法。
-timeout：查服务器入口、安全组、Nginx、进程。
-request fail：查客户端权限、证书、协议、域名策略、URL 格式。
-```
+### 3. Bridge action 要小而稳定
 
-### 2. `/oa`、`/app` 这类 basePath 容易被反代剥掉
-
-如果前端应用配置了 basePath，Nginx/宝塔代理时要确认路径前缀是否保留。否则 H5 静态资源或 API 会出现 404。
-
-### 3. 证书覆盖域名不等于覆盖子域名
-
-`example.com` 和 `www.example.com` 的证书不一定覆盖 `api.example.com`。接口使用子域名前，必须确认 SSL 证书 SAN 包含对应域名。
+Bridge 只负责请求、响应、事件和错误，不应该承载业务对象。BLE、星闪、扫码等能力用命名空间拆分。
 
 ### 4. 端能力不要强留在 H5
 
@@ -131,7 +113,6 @@ request fail：查客户端权限、证书、协议、域名策略、URL 格式�
 每次迁移建议至少沉淀这些文件：
 
 - `migration-plan.md`
-- `network-debug-record.md`
 - `bridge-contract.md`
 - `release-checklist.md`
 - `known-issues.md`
@@ -145,7 +126,6 @@ request fail：查客户端权限、证书、协议、域名策略、URL 格式�
 如果你基于实际项目补充案例，建议：
 
 - 隐去服务器 IP、Token、客户名称、业务字段。
-- 把真实接口替换成 `https://example.com/api/...`。
 - 把真实设备能力抽象为“扫描/采集/上传/导出”等通用能力。
 
 ## License

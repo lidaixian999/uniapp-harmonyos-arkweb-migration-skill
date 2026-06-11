@@ -34,7 +34,6 @@ ArkWeb 容器建议只负责：
 
 注意：
 
-- HTTPS。
 - 白屏兜底。
 - 首屏速度。
 - 版本兼容。
@@ -49,8 +48,6 @@ App version:
 Build time:
 H5 version:
 Current URL:
-Network status:
-Last request:
 Last bridge action:
 ```
 
@@ -59,8 +56,6 @@ Last bridge action:
 - 冷启动加载。
 - 返回键。
 - 前后台切换。
-- 网络断开再恢复。
-- HTTPS 证书异常。
 - 原生权限拒绝。
 - H5 JS 报错。
 - Bridge 超时。
@@ -69,8 +64,7 @@ Last bridge action:
 
 | 现象 | 可能原因 |
 | --- | --- |
-| 白屏 | 静态资源路径错误、JS 报错、证书错误 |
-| 接口 request fail | 权限、HTTPS、域名、服务未通 |
-| 路由刷新 404 | history 模式 fallback 缺失 |
+| 白屏 | 静态资源路径错误、JS 报错、bridge 初始化阻塞 |
+| 路由刷新找不到页面 | history 模式 fallback 缺失 |
 | bridge 无响应 | 注入时机错误、id 未匹配、原生异常 |
 | 文件无法保存 | Web 容器下载能力受限，需要原生保存 |
